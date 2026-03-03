@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
 	List,
 	ListInput,
@@ -10,12 +9,13 @@ import {
 	Radio,
 	Sheet,
 	Toolbar,
-	Searchbar
+	Searchbar,
+	Toast
 } from 'konsta/react';
-import { db } from './db/db';
 import { IceCreamType } from './types';
 import { motion, AnimatePresence } from 'framer-motion';
 import Header from './header/header';
+import { addFlavour, useSearchResults } from './db/flavours';
 
 export default function LodyApp() {
 	const [name, setName] = useState('');
@@ -24,26 +24,20 @@ export default function LodyApp() {
 	const [sheetOpened, setSheetOpened] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
 
-	const searchResults = useLiveQuery(
-		async () => {
-			if (!searchQuery) return db.flavours.toArray();
-			return await db.flavours
-				.filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()))
-				.toArray()
-		}, [searchQuery]
-	)
+	const [toastOpened, setToastOpened] = useState(false)
 
-	const addFlavour = async () => {
-		if (!name.trim()) return;
+	const searchResults = useSearchResults(searchQuery);
 
-		try {
-			await db.flavours.add({
-				name,
-				type,
-			});
+	const handleAddFlavour = async () => {
+		const result = await addFlavour(name, type);
+		if (result.success) {
+			setSheetOpened(false);
 			setName('');
-		} catch (error) {
-			console.error("Błąd podczas dodawania:", error);
+		} else {
+			setToastOpened(true);
+			setTimeout(() => {
+				setToastOpened(false);
+			}, 2000);
 		}
 	};
 
@@ -106,7 +100,7 @@ export default function LodyApp() {
 				<Toolbar top className="shrink-0 mt-4">
 					<div className="title font-bold text-lg">Dodaj nowy smak</div>
 				</Toolbar>
-				<div className='mb-16'>
+				<div className='mb-20'>
 					<List strong inset>
 						<ListInput
 							label="Nazwa smaku"
@@ -143,10 +137,7 @@ export default function LodyApp() {
 					<Block>
 						<Button
 							large
-							raised onClick={() => {
-								addFlavour();
-								setSheetOpened(false);
-							}}
+							raised onClick={handleAddFlavour}
 							className='rounded-xl'
 						>
 							Dodaj do bazy
@@ -154,6 +145,24 @@ export default function LodyApp() {
 					</Block>
 				</div>
 			</Sheet>
+
+			<Toast
+				position="center"
+				opened={toastOpened}
+				button={
+					<Button
+						rounded
+						clear
+						small
+						inline
+						onClick={() => setToastOpened(false)}
+					>
+						Close
+					</Button>
+				}
+			>
+				<div className="shrink">Błąd przy dodawaniu!</div>
+			</Toast>
 		</>
 	);
 }
