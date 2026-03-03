@@ -12,3 +12,10 @@ export interface FlavourRecord {
     name: string,
     type: IceCreamType
 }
+
+export interface BucketRecord {
+    id: number,
+    flavour_id: FlavourRecord
+    weight: number
+    deliveryDate: Date
+}

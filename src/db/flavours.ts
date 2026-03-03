@@ -28,3 +28,16 @@ export const addFlavour = async (name: string, type: IceCreamType) => {
         return { success: true, message: "Wystąpił błąd." };
     }
 }
+
+export const getFlavourById = async (id: number) => {
+    try {
+        const element = await db.flavours.get(id);
+        if (element) {
+            return { success: true, element: element };
+        } else {
+            return { success: true, element: null };
+        }
+    } catch {
+        return { success: false, element: null };
+    }
+}
