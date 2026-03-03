@@ -4,6 +4,8 @@ import './index.css'
 import LodyApp from './App.tsx'
 import { App as KonstaApp, Page } from 'konsta/react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Freezer from './freezer/Freezer.tsx'
+
 
 createRoot(document.getElementById('root')!).render(
 	<StrictMode>
@@ -12,6 +14,7 @@ createRoot(document.getElementById('root')!).render(
 				<BrowserRouter>
 					<Routes>
 						<Route path='/' element={<LodyApp />} />
+						<Route path='/freezer' element={<Freezer />} />
 					</Routes>
 				</BrowserRouter>
 			</Page>
