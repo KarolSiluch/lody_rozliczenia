@@ -143,7 +143,10 @@ export default function LodyApp() {
 					<Block>
 						<Button
 							large
-							raised onClick={addFlavour}
+							raised onClick={() => {
+								addFlavour();
+								setSheetOpened(false);
+							}}
 							className='rounded-xl'
 						>
 							Dodaj do bazy
