@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 import {
 	Navbar,
 	Link,
@@ -9,16 +9,32 @@ import {
 	MenuListItem
 } from 'konsta/react';
 
-import { List as IconList } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { IceCream, Bird, Snowflake, ClipboardCopy, Store, Menu, BanknoteArrowDown, Notebook, CalendarDays, Coffee, DatabaseBackup } from 'lucide-react';
+import { PageType } from '../types';
 
-export default function Header() {
-	const navigate = useNavigate()
+interface HeaderProps {
+	page: PageType
+	changePage: (type: PageType) => void
+}
+
+export default function Header({ page, changePage }: HeaderProps) {
 	const [leftPanelOpened, setLeftPanelOpened] = useState(false);
-	const location = useLocation().pathname;
+
+	const pageConfig: Record<PageType, { title: string; media: JSX.Element }> = {
+		[PageType.Display]: { title: "Witryna", media: <Store /> },
+		[PageType.Freezer]: { title: "Mroźnia", media: <Snowflake /> },
+		[PageType.Recording]: { title: "Rozliczenie", media: <BanknoteArrowDown /> },
+		[PageType.Delivery]: { title: "Dostawa", media: <ClipboardCopy /> },
+		[PageType.Flavours]: { title: "Smaki", media: <Bird /> },
+		[PageType.Backup]: { title: "Backup", media: <DatabaseBackup/>},
+		[PageType.DayHistory]: { title: "Historia Dnia", media: <Notebook /> },
+		[PageType.History]: { title: "Historia", media: <CalendarDays /> },
+		[PageType.Coffee]: { title: "Dodatki", media: <Coffee /> }
+	};
+
 	return <>
 		<Navbar
-			title="Lody Prawdziwe"
+			title={pageConfig[page].title}
 
 			left={
 				<Link
@@ -26,11 +42,15 @@ export default function Header() {
 					onClick={() => setLeftPanelOpened(true)}
 					className="mr-2"
 				>
-					<IconList size={24} strokeWidth={2.5} />
+					<Menu strokeWidth={2.5} />
 				</Link>
+			}
+			right={
+				<IceCream strokeWidth={2.5} />
 			}
 		/>
 		<Panel
+			className="min-w-[65%] w-max"
 			side="left"
 			opened={leftPanelOpened}
 			onBackdropClick={() => setLeftPanelOpened(false)}
@@ -39,21 +59,17 @@ export default function Header() {
 				<Navbar
 					title="Panel sterowania"
 				/>
-				<Block className="space-y-2">
-					<p>Opcje do wyboru.</p>
+				<Block>
 					<MenuList>
-						<MenuListItem
-							title='Smaki'
-							active={location === '/'}
-							onClick={() => navigate('/')}
-						>
-						</MenuListItem>
-						<MenuListItem
-							title='Mroźnia'
-							active={location === '/freezer'}
-							onClick={() => navigate('/freezer')}
-						>
-						</MenuListItem>
+						{Object.values(PageType).map(t => <MenuListItem
+							key={t}
+							active={t === page}
+							onClick={() => {
+								changePage(t);
+								setLeftPanelOpened(false);
+							}}
+							{...pageConfig[t]}
+						/>)}
 					</MenuList>
 				</Block>
 			</Page>

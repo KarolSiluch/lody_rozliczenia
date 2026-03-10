@@ -1,43 +1,49 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "./db";
-import type { IceCreamType } from "../types";
+import type { Flavour, FlavourRecord, IceCreamType } from "../types";
 
-export const useSearchResults = (searchQuery: string) => {
+export const useSearchResults = (searchQuery: string): FlavourRecord[] | undefined => {
     return useLiveQuery(async () => {
-        if (!searchQuery) return db.flavours.toArray();
+        if (!searchQuery) return await db.flavours
+            .where('status')
+            .equals(1)
+            .toArray();
+
         return await db.flavours
-            .where('name')
-            .startsWithAnyOfIgnoreCase(searchQuery)
-            .toArray()
-    }, [searchQuery])
-}
+            .where('[status+name]')
+            .between([1, searchQuery], [1, searchQuery + '\uffff'], true, true)
+            .toArray();
+    }, [searchQuery]);
+};
 
 export const addFlavour = async (name: string, type: IceCreamType) => {
-    if (!name.trim()) {
-        return { success: false, message: "Nazwa nie może być pusta." };
-    }
+    const newItem: Flavour = {
+        name,
+        type,
+        lastDelivery: null,
+        status: 1
+    };
 
-    try {
-        const id = await db.flavours.add({
-            name,
-            type,
-        });
-        return { success: true, id: id };
+    const id = await db.flavours.add(newItem);
 
-    } catch {
-        return { success: true, message: "Wystąpił błąd." };
+    const result: FlavourRecord = {
+        id: id,
+        ...newItem
     }
+    return result;
 }
 
-export const getFlavourById = async (id: number) => {
-    try {
-        const element = await db.flavours.get(id);
-        if (element) {
-            return { success: true, element: element };
-        } else {
-            return { success: true, element: null };
-        }
-    } catch {
-        return { success: false, element: null };
-    }
+export const updateName = (id: number, name: string) => {
+    return db.flavours.update(id, { name });
+}
+
+export const deleteFlavour = (id: number) => {
+    return db.flavours.update(id, { status: 0 });
+}
+
+export const getFlavourByName = (name: string) => {
+    return db.flavours
+        .where('[status+name]')
+        .equals([1, name])
+        .first();
 }

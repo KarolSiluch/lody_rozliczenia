@@ -12,6 +12,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.2.1",
     "dexie": "^4.3.0",
+    "dexie-export-import": "^4.1.4",
     "dexie-react-hooks": "^4.2.0",
     "framer-motion": "^12.34.3",
     "konsta": "^5.0.7",
