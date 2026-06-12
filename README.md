@@ -1,3 +1,5 @@
+Projekt oryginalnie powstał jako narzędzie pozwalające mi na oszczędność czasu w pracy. Po konsultacji z szefem projekt został rozwinięty i wprowadzony jako oprogramowanie do zarządzania siecią lokali.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
